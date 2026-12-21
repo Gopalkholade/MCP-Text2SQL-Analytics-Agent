@@ -1,0 +1,36 @@
+version: "1.0"
+agent:
+  name: "Text2SQL Analytics Agent"
+  version: "0.1.0"
+  model:
+    primary: "claude-3-5-sonnet-20240620"
+    fallback: "gpt-4o-mini"
+  temperature: 0.0
+  max_tokens: 4000
+
+mcp_server:
+  host: "localhost"
+  port: 8000
+  transport: "stdio"
+
+rag:
+  embedding_model: "all-MiniLM-L6-v2"
+  vector_store: "chroma"
+  retrieval_k: 5
+
+security:
+  max_retries: 3
+  query_timeout_seconds: 15
+  max_rows: 1000
+
+observability:
+  enabled: true
+  langfuse:
+    enabled: true
+    public_key: ""
+    secret_key: ""
+    dashboard_url: "https://cloud.langfuse.com"
+
+charting:
+  default_type: "table"
+  supported_types: ["table", "bar", "line", "pie", "scatter"]

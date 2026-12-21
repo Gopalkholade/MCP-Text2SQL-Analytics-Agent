@@ -1,0 +1,41 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-dir: .
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r pyproject.toml 2>/dev/null || pip install fastmcp duckdb sqlglot pyyaml
+
+      - name: Run lint (ruff)
+        run: ruff check .
+
+      - name: Run lint (myppy)
+        run: mypy .
+
+      - name: Run security AST tests
+        run: |
+          python -m pytest tests/test_security_ast.py -v
+
+      - name: Run evaluation gate
+        run: |
+          python tests/evaluate_execution_accuracy.py

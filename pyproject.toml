@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "mcp-text2sql-analytics-agent"
+version = "0.1.0"
+description = "MCP + Text2SQL Analytics Agent - Enterprise-grade natural language to SQL translation"
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp",
+    "duckdb",
+    "sqlglot",
+    "pyyaml",
+]
+
+[tool.ruff]
+select = ["E", "F", "I", "W"]
+ignore = ["E501", "W503"]
+line-length = 88
+
+[tool.mypy.disallow_untyped_defs]
+strict = false

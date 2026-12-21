@@ -1,0 +1,14 @@
+version: "1.0"
+metrics:
+  - name: monthly_recurring_revenue
+    description: "Sum of contracted customer fees active during a target month."
+    sql_formula: "SUM(orders.total_amount)"
+    tables: ["orders"]
+    filters: ["status = 'COMPLETED'"]
+    dimensions: ["orders.order_date", "customers.segment"]
+  - name: average_order_value
+    description: "Net revenue divided by unique completed transactions."
+    sql_formula: "SUM(orders.total_amount) / NULLIF(COUNT(DISTINCT orders.order_id), 0)"
+    tables: ["orders"]
+    filters: ["status = 'COMPLETED'"]
+    dimensions: ["customers.segment"]

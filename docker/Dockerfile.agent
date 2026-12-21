@@ -1,0 +1,25 @@
+FROM python:3.12-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set work directory
+WORKDIR /app
+
+# Copy requirements and install
+COPY pyproject.toml .
+RUN pip install --no-cache-dir -e .
+
+# Copy source code
+COPY src ./src
+COPY tests ./tests
+COPY data ./data
+COPY docker ./docker
+
+# Expose ports
+EXPOSE 8000
+
+# Start LangGraph agent
+CMD ["python", "-m", "src.agent.graph"]

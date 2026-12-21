@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyc
+.Python
+venv/
+env/
+.venv/
+venv/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.local
+*.env*
+
+# Database
+data/warehouse.duckdb
+
+# FastMCP / MCP server
+.config/
+
+# Docker
+.dockerinit
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Langfuse
+.langfuse/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+
+# Pyproject / package
+dist/
+build/
+eggs/
+*.egg-info/
+.installed.cfg
+lib/
+lib64/
+src/*.egg-info/
+
+# Evaluation results
+tests/golden_dataset.json.new
+
+# Local configuration
+config/agent_config.yaml.local
+
+# Sample datasets
+data/seeds/*.json
+
+# Output files
+docker/*.log

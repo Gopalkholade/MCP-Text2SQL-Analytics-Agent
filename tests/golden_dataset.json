@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "prompt": "List all customers and their total order amounts.",
+      "ground_truth_sql": "SELECT c.customer_id, c.company_name, COALESCE(SUM(o.total_amount), 0) AS total_spent FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.company_name"
+    },
+    {
+      "prompt": "Find the total revenue from completed orders in 2023.",
+      "ground_truth_sql": "SELECT SUM(total_amount) AS total_revenue FROM orders WHERE status = 'COMPLETED' AND YEAR(order_date) = 2023"
+    },
+    {
+      "prompt": "Show the average order value by customer segment.",
+      "ground_truth_sql": "SELECT c.segment, SUM(o.total_amount) / NULLIF(COUNT(DISTINCT o.order_id), 0) AS avg_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'COMPLETED' GROUP BY c.segment"
+    },
+    {
+      "prompt": "Count the number of orders by status.",
+      "ground_truth_sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status"
+    },
+    {
+      "prompt": "Find customers who have not placed any orders.",
+      "ground_truth_sql": "SELECT c.customer_id, c.company_name FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL"
+    }
+  ]
+}

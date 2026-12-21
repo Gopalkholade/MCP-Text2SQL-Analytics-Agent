@@ -1,0 +1,30 @@
+name: Evaluation Gate
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  offline-evaluation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-dir: .
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r pyproject.toml 2>/dev/null || pip install fastmcp duckdb sqlglot pyyaml pandas
+
+      - name: Run offline evaluation suite
+        run: |
+          python tests/evaluate_execution_accuracy.py
