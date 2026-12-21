@@ -10,7 +10,7 @@ env/
 .venv/
 venv/
 ENV/
-
+Guide
 # Environment variables and secrets
 .env
 .env.local
