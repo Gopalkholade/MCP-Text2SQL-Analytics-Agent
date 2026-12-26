@@ -1,38 +1,29 @@
-# MCP Server Outputs
-output "mcp_server_url" {
-  description = "MCP server URL (STDIO/SSE)"
-  value = "http://localhost:8000"
+output "aws_ecs_cluster_name" {
+  description = "AWS ECS Fargate cluster name"
+  value       = var.enable_aws ? aws_ecs_cluster.main[0].name : null
 }
 
-output "mcp_server_transport" {
-  description = "MCP server transport mechanism"
-  value = "stdio"
+output "aws_agent_alb_dns" {
+  description = "Public DNS name of the agent Application Load Balancer"
+  value       = var.enable_aws ? aws_lb.agent[0].dns_name : null
 }
 
-# Agent Outputs
-output "langgraph_endpoint" {
-  description = "LangGraph orchestrator endpoint"
-  value = "http://localhost:8080"
+output "aws_langfuse_secret_arn" {
+  description = "ARN of the AWS Secrets Manager secret storing Langfuse credentials"
+  value       = var.enable_aws ? aws_secretsmanager_secret.langfuse[0].arn : null
 }
 
-# Observability Outputs
-output "langfuse_url" {
-  description = "Langfuse observability dashboard URL"
-  value = "https://cloud.langfuse.com"
+output "azure_container_app_fqdn" {
+  description = "FQDN of the Azure Container App agent service"
+  value       = var.enable_azure ? azurerm_container_app.agent[0].ingress[0].fqdn : null
 }
 
-output "trace_id" {
-  description = "Current trace ID for request correlation"
-  value = ""
+output "langfuse_host" {
+  description = "Configured Langfuse observability dashboard URL"
+  value       = var.langfuse_host
 }
 
-# Data Outputs
-output "warehouse_path" {
-  description = "Path to the warehouse database file"
-  value = "data/warehouse.duckdb"
-}
-
-output "semantic_metrics_path" {
-  description = "Path to the semantic metrics configuration"
-  value = "config/semantic_metrics.yaml"
+output "warehouse_type" {
+  description = "Configured analytical warehouse backend"
+  value       = var.warehouse_type
 }

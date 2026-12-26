@@ -2,7 +2,9 @@ name: Evaluation Gate
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -10,21 +12,43 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-dir: .
+        working-directory: .
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
 
-      - name: Install dependencies
+      - name: Install package
         run: |
-          pip install -r pyproject.toml 2>/dev/null || pip install fastmcp duckdb sqlglot pyyaml pandas
+          python -m pip install --upgrade pip
+          pip install -e ".[llm,observability]"
 
-      - name: Run offline evaluation suite
+      - name: Initialize deterministic warehouse
+        run: python -m src.mcp_server.db init_warehouse --force
+
+      - name: Validate golden dataset ground truth (100% gate)
+        run: python tests/evaluate_execution_accuracy.py --mode ground-truth --threshold 100.0
+
+      - name: Run offline agent evaluation suite (EX >= 85% gate when LLM configured)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
         run: |
-          python tests/evaluate_execution_accuracy.py
+          if [ -n "$GEMINI_API_KEY" ] || [ -n "$GROQ_API_KEY" ] || [ -n "$LLM_BASE_URL" ] || [ -n "$OPENAI_API_KEY" ] || [ -n "$AZURE_OPENAI_API_KEY" ] || [ -n "$AWS_REGION" ]; then
+            python tests/evaluate_execution_accuracy.py --mode agent --threshold 85.0
+          else
+            echo "No LLM secret configured; running agent eval in report-only mode."
+            python tests/evaluate_execution_accuracy.py --mode agent --no-fail
+          fi

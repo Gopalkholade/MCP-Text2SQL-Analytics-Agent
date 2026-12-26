@@ -1,62 +1,90 @@
+# Internal planning docs
+Guide/
+guide/
+
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-*.pyc
+*.py[cod]
+*$py.class
+*.so
 .Python
-venv/
-env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+src/*.egg-info/
+
+# Virtual environments
 .venv/
 venv/
+env/
 ENV/
-Guide
-# Environment variables and secrets
+
+# Testing, linting & type-checking caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Environment variables & secrets (keep template tracked)
 .env
 .env.local
-*.env*
+.env.*
+!.env.example
 
-# Database
+# Local databases & vector store artifacts
 data/warehouse.duckdb
+data/warehouse.duckdb.wal
+data/warehouse.duckdb.tmp
+data/chroma/
+data/seeds/*.json
+config/agent_config.yaml.local
 
-# FastMCP / MCP server
+# Observability & MCP runtime state
+.langfuse/
 .config/
 
-# Docker
-.dockerinit
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
 
-# IDE
+# Docker & logs
+.dockerinit
+docker/*.log
+*.log
+
+# Evaluation scratch outputs
+tests/golden_dataset.json.new
+
+# IDEs & editors
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 
-# Langfuse
-.langfuse/
-
-# Terraform state
-*.tfstate
-*.tfstate.*
-terraform.tfvars
-
-# Pyproject / package
-dist/
-build/
-eggs/
-*.egg-info/
-.installed.cfg
-lib/
-lib64/
-src/*.egg-info/
-
-# Evaluation results
-tests/golden_dataset.json.new
-
-# Local configuration
-config/agent_config.yaml.local
-
-# Sample datasets
-data/seeds/*.json
-
-# Output files
-docker/*.log
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini

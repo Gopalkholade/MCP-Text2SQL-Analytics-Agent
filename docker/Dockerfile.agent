@@ -1,25 +1,30 @@
-FROM python:3.12-slim
+# syntax=docker/dockerfile:1
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+# --- Builder stage ---
+FROM python:3.12-slim AS builder
 
-# Set work directory
+WORKDIR /build
+COPY pyproject.toml README.md ./
+COPY src ./src
+
+RUN pip install --no-cache-dir --prefix=/install ".[api,llm,observability]"
+
+# --- Runtime stage ---
+FROM python:3.12-slim AS runtime
+
+RUN useradd --create-home --shell /bin/bash appuser
 WORKDIR /app
 
-# Copy requirements and install
-COPY pyproject.toml .
-RUN pip install --no-cache-dir -e .
-
-# Copy source code
+COPY --from=builder /install /usr/local
 COPY src ./src
-COPY tests ./tests
-COPY data ./data
-COPY docker ./docker
+COPY config ./config
 
-# Expose ports
+RUN mkdir -p /app/data && chown -R appuser:appuser /app
+USER appuser
+
 EXPOSE 8000
 
-# Start LangGraph agent
-CMD ["python", "-m", "src.agent.graph"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" || exit 1
+
+CMD ["uvicorn", "src.agent.api:api", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,38 @@
+# Local full-stack setup — zero AWS or Azure account required.
+# Run: docker compose up --build
+services:
+  mcp-server:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.mcp
+    container_name: text2sql-mcp
+    environment:
+      - MCP_TRANSPORT=sse
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8000
+      - WAREHOUSE_TYPE=duckdb
+    volumes:
+      - warehouse_data:/app/data
+    ports:
+      - "8001:8000"
+
+  agent-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: text2sql-agent
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - WAREHOUSE_TYPE=duckdb
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
+    volumes:
+      - warehouse_data:/app/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mcp-server
+
+volumes:
+  warehouse_data:

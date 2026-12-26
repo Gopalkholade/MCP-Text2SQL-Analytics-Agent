@@ -1,36 +1,56 @@
 version: "1.0"
+environment: "development"
+
 agent:
   name: "Text2SQL Analytics Agent"
-  version: "0.1.0"
+  version: "0.2.0"
+  provider: "auto" # auto | ollama | gemini | groq | openai_compat | openai | bedrock | azure_openai | heuristic
   model:
-    primary: "claude-3-5-sonnet-20240620"
-    fallback: "gpt-4o-mini"
+    ollama_model: "qwen2.5-coder:7b"
+    gemini_model: "gemini-2.5-flash"
+    groq_model: "llama-3.3-70b-versatile"
+    openai_model: "gpt-4o-mini"
+    primary: "anthropic.claude-3-5-sonnet-20240620-v1:0"
+    azure_deployment: "gpt-4o"
+    fallback: "qwen2.5-coder:7b"
   temperature: 0.0
-  max_tokens: 4000
+  max_tokens: 2048
+  max_input_tokens: 4000
+
+warehouse:
+  type: "duckdb" # duckdb | postgres
+  duckdb_path: "data/warehouse.duckdb"
+  postgres_dsn_env: "POSTGRES_READONLY_DSN"
 
 mcp_server:
-  host: "localhost"
+  host: "0.0.0.0"
   port: 8000
-  transport: "stdio"
+  transport: "stdio" # stdio | sse | streamable-http
 
 rag:
   embedding_model: "all-MiniLM-L6-v2"
-  vector_store: "chroma"
+  vector_store: "chroma" # chroma | memory_tfidf
+  persist_dir: "data/chroma"
   retrieval_k: 5
 
 security:
   max_retries: 3
   query_timeout_seconds: 15
   max_rows: 1000
+  dialect: "duckdb"
+
+cache:
+  enabled: true
+  ttl_seconds: 900 # 15 minutes
+  max_entries: 256
 
 observability:
   enabled: true
   langfuse:
     enabled: true
-    public_key: ""
-    secret_key: ""
-    dashboard_url: "https://cloud.langfuse.com"
+    host: "https://cloud.langfuse.com"
 
 charting:
   default_type: "table"
+  library: "vega-lite" # vega-lite | plotly
   supported_types: ["table", "bar", "line", "pie", "scatter"]

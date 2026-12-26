@@ -1,14 +1,73 @@
 version: "1.0"
 metrics:
   - name: monthly_recurring_revenue
-    description: "Sum of contracted customer fees active during a target month."
+    aliases: ["MRR", "monthly revenue", "recurring revenue"]
+    description: "Sum of monthly recurring subscription fees for active subscriptions."
+    sql_formula: "SUM(subscriptions.mrr_amount)"
+    tables: ["subscriptions", "customers"]
+    filters: ["subscriptions.status = 'ACTIVE'"]
+    dimensions: ["customers.segment", "subscriptions.plan_name", "subscriptions.start_date"]
+
+  - name: annual_recurring_revenue
+    aliases: ["ARR", "annual revenue"]
+    description: "Annualized recurring revenue derived from active subscriptions (MRR * 12)."
+    sql_formula: "SUM(subscriptions.mrr_amount) * 12"
+    tables: ["subscriptions", "customers"]
+    filters: ["subscriptions.status = 'ACTIVE'"]
+    dimensions: ["customers.segment", "subscriptions.plan_name", "customers.country"]
+
+  - name: total_revenue
+    aliases: ["revenue", "completed revenue", "net revenue", "sales"]
+    description: "Total revenue from completed customer orders."
     sql_formula: "SUM(orders.total_amount)"
-    tables: ["orders"]
-    filters: ["status = 'COMPLETED'"]
-    dimensions: ["orders.order_date", "customers.segment"]
+    tables: ["orders", "customers"]
+    filters: ["orders.status = 'COMPLETED'"]
+    dimensions: ["orders.order_date", "customers.segment", "customers.industry", "customers.country"]
+
   - name: average_order_value
-    description: "Net revenue divided by unique completed transactions."
+    aliases: ["AOV", "avg order value", "average order"]
+    description: "Completed order revenue divided by unique completed orders."
     sql_formula: "SUM(orders.total_amount) / NULLIF(COUNT(DISTINCT orders.order_id), 0)"
-    tables: ["orders"]
-    filters: ["status = 'COMPLETED'"]
-    dimensions: ["customers.segment"]
+    tables: ["orders", "customers"]
+    filters: ["orders.status = 'COMPLETED'"]
+    dimensions: ["customers.segment", "customers.industry", "customers.country"]
+
+  - name: customer_churn_rate
+    aliases: ["churn", "churn rate"]
+    description: "Percentage of subscriptions that are cancelled out of all subscriptions."
+    sql_formula: "100.0 * COUNT(CASE WHEN subscriptions.status = 'CANCELLED' THEN 1 END) / NULLIF(COUNT(*), 0)"
+    tables: ["subscriptions", "customers"]
+    filters: []
+    dimensions: ["customers.segment", "subscriptions.plan_name"]
+
+  - name: net_revenue_retention
+    aliases: ["NRR", "retention rate"]
+    description: "Active recurring revenue as a percentage of total historical contracted MRR."
+    sql_formula: "100.0 * SUM(CASE WHEN subscriptions.status = 'ACTIVE' THEN subscriptions.mrr_amount ELSE 0 END) / NULLIF(SUM(subscriptions.mrr_amount), 0)"
+    tables: ["subscriptions", "customers"]
+    filters: []
+    dimensions: ["customers.segment", "subscriptions.plan_name"]
+
+  - name: order_cancellation_rate
+    aliases: ["cancellation rate", "cancelled orders rate"]
+    description: "Percentage of orders with CANCELLED status out of total orders."
+    sql_formula: "100.0 * COUNT(CASE WHEN orders.status = 'CANCELLED' THEN 1 END) / NULLIF(COUNT(*), 0)"
+    tables: ["orders", "customers"]
+    filters: []
+    dimensions: ["customers.segment", "orders.order_date"]
+
+  - name: active_customer_count
+    aliases: ["active customers", "customer count"]
+    description: "Count of customers flagged as active in the CRM."
+    sql_formula: "COUNT(DISTINCT customers.customer_id)"
+    tables: ["customers"]
+    filters: ["customers.is_active = TRUE"]
+    dimensions: ["customers.segment", "customers.industry", "customers.country"]
+
+  - name: product_revenue
+    aliases: ["revenue by product", "item revenue", "line item revenue"]
+    description: "Total revenue computed from order line items for completed orders."
+    sql_formula: "SUM(order_items.quantity * order_items.unit_price)"
+    tables: ["order_items", "products", "orders"]
+    filters: ["orders.status = 'COMPLETED'"]
+    dimensions: ["products.category", "products.product_name", "orders.order_date"]
